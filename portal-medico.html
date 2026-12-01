@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBS — Portal do Paciente (Clínica Médica & Hospital)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .portal-wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 40px; }
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="topbar">
+      <div>
+        <span class="badge badge-medical">CLÍNICA MÉDICA & PEQUENO HOSPITAL</span>
+        <h1 style="margin:6px 0 2px; font-size:1.3rem;">Portal do Paciente</h1>
+        <small style="color:var(--muted);">Cadastro completo do paciente e acompanhamento detalhado de agendamentos</small>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="portal-vet.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Ir para Portal Veterinário</a>
+        <a href="index.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Início / Login</a>
+      </div>
+    </div>
+
+    <!-- CADASTRO AMPLO DO PACIENTE -->
+    <div class="panel-card" id="cadastro">
+      <h3>Cadastro Completo do Paciente</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px; margin-bottom:14px;">
+        Preencha seus dados para criar sua ficha na clínica ou hospital e solicitar seu atendimento.
+      </p>
+
+      <form id="formMedPortal">
+        <div class="form-grid">
+          <div class="field">
+            <label>Clínica / Hospital *</label>
+            <select id="medPortalTenant" required></select>
+          </div>
+          <div class="field">
+            <label>Nome Completo do Paciente *</label>
+            <input type="text" id="medPortalName" required placeholder="Seu nome completo" />
+          </div>
+          <div class="field">
+            <label>Número de WhatsApp (para consulta e avisos) *</label>
+            <input type="tel" id="medPortalPhone" required placeholder="Ex: 67999999999" />
+          </div>
+          <div class="field">
+            <label>CPF / Cartão SUS (CNS)</label>
+            <input type="text" id="medPortalCpf" placeholder="000.000.000-00" />
+          </div>
+          <div class="field">
+            <label>Data de Nascimento</label>
+            <input type="date" id="medPortalBirth" />
+          </div>
+          <div class="field">
+            <label>Convênio / Plano de Saúde</label>
+            <input type="text" id="medPortalInsurance" placeholder="Particular, Unimed, etc." />
+          </div>
+          <div class="field">
+            <label>Peso Atual (kg)</label>
+            <input type="number" step="0.01" id="medPortalWeight" placeholder="Ex: 74.5" />
+          </div>
+          <div class="field">
+            <label>Tipo Sanguíneo</label>
+            <input type="text" id="medPortalBlood" placeholder="Ex: O+, A-, AB+" />
+          </div>
+          <div class="field">
+            <label>Alergias a Medicamentos ou Substâncias</label>
+            <input type="text" id="medPortalAllergies" placeholder="Ex: Dipirona, Penicilina ou Nenhuma" />
+          </div>
+          <div class="field">
+            <label>Responsável Legal / Contato de Emergência</label>
+            <input type="text" id="medPortalGuardian" placeholder="Nome e telefone de emergência" />
+          </div>
+          <div class="field">
+            <label>Tipo de Atendimento Desejado</label>
+            <select id="medPortalVisitType">
+              <option value="Consulta">Consulta Médica</option>
+              <option value="Retorno">Retorno</option>
+              <option value="Exame">Exame</option>
+              <option value="Pronto Atendimento / Internação">Pronto Atendimento / Internação</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Data/Hora Preferencial</label>
+            <input type="datetime-local" id="medPortalDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Queixa Principal / Sintomas / Observações</label>
+          <textarea id="medPortalComplaint" placeholder="Descreva o motivo da consulta ou o que você está sentindo..."></textarea>
+        </div>
+
+        <button type="submit" class="btn" style="padding:12px 20px;">Concluir Cadastro do Paciente</button>
+      </form>
+      <p id="medPortalMsg" style="margin-top:12px; color:#4ade80; font-size:0.9rem;"></p>
+    </div>
+
+    <!-- CONSULTA DETALHADA PELO NÚMERO DO PACIENTE -->
+    <div class="panel-card" id="consultar">
+      <h3>Consultar Detalhes do Agendamento e Ficha pelo Número</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px; margin-bottom:14px;">
+        Digite seu número de telefone/WhatsApp para ver os detalhes completos do seu agendamento, status na fila, triagem, exames e prescrições.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Seu Número de Telefone / WhatsApp</label>
+          <input type="tel" id="medLookupPhone" placeholder="Ex: 67999999999" />
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn" style="width:100%;" onclick="searchMedicalDetails()">Ver Detalhes do Meu Agendamento</button>
+        </div>
+      </div>
+
+      <div id="medLookupOutput" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    function initMedPortal() {
+      const db = KBSStore.getDB();
+      const medTenants = db.tenants.filter(t => t.operationMode === 'medical' || t.operationMode === 'both');
+      const sel = document.getElementById('medPortalTenant');
+      if (!medTenants.length) {
+        sel.innerHTML = '<option value="">Nenhuma clínica médica / hospital cadastrada ainda</option>';
+        return;
+      }
+      sel.innerHTML = medTenants.map(t => `<option value="${t.id}">${t.unitName}${t.address ? ' — ' + t.address : ''}</option>`).join('');
+    }
+
+    document.getElementById('formMedPortal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tenantId = document.getElementById('medPortalTenant').value;
+      if (!tenantId) {
+        alert('Cadastre primeiro uma unidade de Clínica Médica / Hospital na tela inicial.');
+        return;
+      }
+      const phone = document.getElementById('medPortalPhone').value.trim();
+      const res = KBSStore.portalSubmit({
+        tenantId,
+        area: 'medical',
+        name: document.getElementById('medPortalName').value.trim(),
+        whatsapp: phone,
+        cpf: document.getElementById('medPortalCpf').value.trim(),
+        birthDate: document.getElementById('medPortalBirth').value,
+        insurance: document.getElementById('medPortalInsurance').value.trim() || 'Particular',
+        weightKg: document.getElementById('medPortalWeight').value,
+        bloodType: document.getElementById('medPortalBlood').value.trim(),
+        allergies: document.getElementById('medPortalAllergies').value.trim(),
+        guardian: document.getElementById('medPortalGuardian').value.trim(),
+        visitType: document.getElementById('medPortalVisitType').value,
+        dateTime: document.getElementById('medPortalDate').value,
+        complaint: document.getElementById('medPortalComplaint').value.trim()
+      });
+
+      document.getElementById('medPortalMsg').textContent = res.message;
+      document.getElementById('medLookupPhone').value = phone;
+      searchMedicalDetails();
+      e.target.reset();
+    });
+
+    function searchMedicalDetails() {
+      const digits = KBSStore.cleanDigits(document.getElementById('medLookupPhone').value);
+      const out = document.getElementById('medLookupOutput');
+      if (!digits) {
+        out.innerHTML = '<p style="color:var(--muted);">Digite seu número de telefone/WhatsApp para consultar.</p>';
+        return;
+      }
+
+      const data = KBSStore.portalLookupDetailed(digits, 'medical');
+      if (!data.profiles.length) {
+        out.innerHTML = '<div class="detail-card"><p style="margin:0; color:var(--muted);">Nenhum cadastro de paciente encontrado para este número.</p></div>';
+        return;
+      }
+
+      out.innerHTML = data.profiles.map(p => {
+        const myAppts = data.appointments.filter(a => a.patientId === p.id);
+        const myExams = data.exams.filter(ex => ex.patientId === p.id);
+        const myRecords = data.records.filter(r => r.patientId === p.id);
+
+        return `
+          <div class="detail-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:1.05rem;">${p.name}</strong>
+                <div style="font-size:0.82rem; color:var(--primary);">${data.tenantNames[p.tenantId] || 'Unidade Médica'}</div>
+              </div>
+              <span class="badge badge-ok">Ficha Ativa</span>
+            </div>
+
+            <div class="detail-grid">
+              <div><strong>CPF / CNS:</strong> ${p.cpf || 'Não informado'}</div>
+              <div><strong>Convênio:</strong> ${p.insurance || 'Particular'}</div>
+              <div><strong>Tipo Sanguíneo:</strong> ${p.bloodType || 'Não informado'}</div>
+              <div><strong>Peso:</strong> ${p.weightKg ? p.weightKg + ' kg' : 'Não informado'}</div>
+              <div><strong>Alergias:</strong> ${p.allergies || 'Nenhuma informada'}</div>
+              <div><strong>Responsável / Emergência:</strong> ${p.guardian || 'Não informado'}</div>
+            </div>
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Detalhes dos Agendamentos (${myAppts.length})</strong>
+            ${myAppts.length ? myAppts.map(a => `
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; font-size:0.86rem;">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <strong>${a.type || 'Consulta'}</strong>
+                  <span class="badge badge-warn">${a.status}</span>
+                </div>
+                <div style="margin-top:4px;"><strong>Data / Hora:</strong> ${a.dateTime ? new Date(a.dateTime).toLocaleString('pt-BR') : 'A confirmar pela recepção'}</div>
+                <div><strong>Profissional:</strong> ${data.practitionerNames[a.practitionerId] || 'A definir pela clínica'}</div>
+                <div><strong>Triagem / Prioridade:</strong> ${a.triage || 'Aguardando triagem'}</div>
+                <div><strong>Queixa / Observação:</strong> ${a.complaint || 'Não informada'}</div>
+                <div><strong>Valor / Cobrança:</strong> ${a.amount > 0 ? 'R$ ' + Number(a.amount).toFixed(2) : 'A confirmar / Convênio'}</div>
+              </div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.85rem; margin:6px 0;">Nenhum agendamento encontrado para esta ficha.</p>'}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Exames (${myExams.length})</strong>
+            ${myExams.length ? myExams.map(ex => `
+              <div style="font-size:0.85rem; margin-top:6px;">• <strong>${ex.name}</strong> — Status: <b>${ex.status}</b> ${ex.result ? '| Resultado/Obs: ' + ex.result : ''}</div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.84rem; margin:4px 0;">Nenhum exame registrado.</p>'}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Receitas & Orientações Médicas (${myRecords.length})</strong>
+            ${myRecords.length ? myRecords.map(r => `
+              <div style="background:var(--bg); border-radius:8px; padding:8px; margin-top:6px; font-size:0.85rem; white-space:pre-line;">
+                <small style="color:var(--muted);">${r.createdAt} — ${r.authorName}</small>\n${r.prescription || r.notes}${r.certificate ? '\nAtestado: ' + r.certificate : ''}
+              </div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.84rem; margin:4px 0;">Nenhuma receita ou orientação registrada ainda.</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    initMedPortal();
+    if (window.location.hash === '#consultar') {
+      document.getElementById('consultar').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
