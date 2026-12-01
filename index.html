@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBS — Login & Cadastro da Unidade</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-box">
+      <div class="brand-header">
+        <h1>KBS — Saúde & Vet</h1>
+        <span style="color: var(--muted); font-size: 0.8rem;">Sistema Clínico & Hospitalar</span>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Entrar no Sistema</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Cadastrar Unidade</button>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="formLogin">
+        <div class="field">
+          <label>E-mail de acesso</label>
+          <input type="email" id="loginEmail" required placeholder="admin@clinica.com.br" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Acessar Painel</button>
+      </form>
+
+      <!-- CADASTRO DE NOVA CLÍNICA / PEQUENO HOSPITAL / VETERINÁRIA -->
+      <form id="formRegister" class="hidden">
+        <div class="field">
+          <label>Nome da Clínica / Hospital / Veterinária</label>
+          <input type="text" id="unitName" required placeholder="Ex: Hospital & Vet São Lucas" />
+        </div>
+        <div class="field">
+          <label>Perfil de Atendimento</label>
+          <select id="operationMode" required>
+            <option value="both">Completo (Clínica Médica / Hospital + Veterinária)</option>
+            <option value="medical">Clínica Médica / Pequeno Hospital</option>
+            <option value="veterinary">Clínica Veterinária / Hospital Vet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>WhatsApp Oficial da Unidade</label>
+          <input type="tel" id="unitWhatsapp" required placeholder="67999999999" />
+        </div>
+        <div class="field">
+          <label>Nome do Responsável / Administrador</label>
+          <input type="text" id="adminName" required placeholder="Dr(a). / Gestor(a)" />
+        </div>
+        <div class="field">
+          <label>Registro Profissional (opcional - CRM/CRMV)</label>
+          <input type="text" id="adminCouncil" placeholder="Ex: CRM-MS 1234 ou CRMV-MS 5678" />
+        </div>
+        <div class="field">
+          <label>E-mail de Login</label>
+          <input type="email" id="adminEmail" required placeholder="admin@unidade.com.br" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="adminPassword" required minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Criar Sistema da Unidade</button>
+      </form>
+
+      <p id="authMsg" style="margin-top: 12px; font-size: 0.85rem; color: #4ade80;"></p>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    if (KBSStore.getSession()) {
+      window.location.href = 'app.html';
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    document.getElementById('formLogin').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const res = KBSStore.login(email, password);
+      if (!res.ok) {
+        document.getElementById('authMsg').style.color = '#f87171';
+        document.getElementById('authMsg').textContent = res.message;
+        return;
+      }
+      window.location.href = 'app.html';
+    });
+
+    document.getElementById('formRegister').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = KBSStore.registerTenant({
+        unitName: document.getElementById('unitName').value.trim(),
+        operationMode: document.getElementById('operationMode').value,
+        whatsapp: document.getElementById('unitWhatsapp').value.trim(),
+        adminName: document.getElementById('adminName').value.trim(),
+        council: document.getElementById('adminCouncil').value.trim(),
+        email: document.getElementById('adminEmail').value.trim().toLowerCase(),
+        password: document.getElementById('adminPassword').value
+      });
+      if (!res.ok) {
+        document.getElementById('authMsg').style.color = '#f87171';
+        document.getElementById('authMsg').textContent = res.message;
+        return;
+      }
+      window.location.href = 'app.html';
+    });
+  </script>
+</body>
+</html>
