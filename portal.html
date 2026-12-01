@@ -3,174 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KBS — Portal do Paciente & Tutor</title>
+  <title>KBS — Escolha o Portal</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div style="max-width: 820px; margin: 24px auto; padding: 16px;">
-    <div class="topbar">
-      <div>
-        <strong style="font-size: 1.2rem; color: var(--primary);">Portal do Paciente & Tutor — KBS</strong>
-        <div style="font-size: 0.82rem; color: var(--muted);">Preencha seu cadastro, solicite atendimento ou acompanhe orientações</div>
+  <div class="auth-wrapper">
+    <div class="auth-box" style="text-align:center;">
+      <h1 style="margin:0 0 8px; color:var(--primary);">KBS — Saúde & Vet</h1>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">Escolha o portal correspondente ao seu atendimento:</p>
+      <div style="display:grid; gap:10px;">
+        <a href="portal-medico.html" class="btn" style="text-decoration:none; padding:12px;">Portal do Paciente (Clínica Médica / Hospital)</a>
+        <a href="portal-vet.html" class="btn" style="background:var(--vet); text-decoration:none; padding:12px;">Portal do Tutor & Pet (Clínica Veterinária)</a>
+        <a href="index.html" class="btn btn-outline" style="text-decoration:none; padding:10px;">Voltar para Entrada / Login da Unidade</a>
       </div>
-      <a href="index.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Acesso Equipe / Login</a>
-    </div>
-
-    <div class="panel-card">
-      <h3>1. Preenchimento de Cadastro / Pré-Ficha</h3>
-      <form id="formPortalRegister">
-        <div class="form-grid">
-          <div class="field">
-            <label>Unidade de Atendimento</label>
-            <select id="portalTenant" required></select>
-          </div>
-          <div class="field">
-            <label>Tipo de Ficha</label>
-            <select id="portalArea" onchange="togglePortalFields()">
-              <option value="medical">Paciente (Clínica Médica / Hospital)</option>
-              <option value="veterinary">Pet + Tutor (Clínica Veterinária)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label id="lblPortalName">Seu Nome Completo</label>
-            <input type="text" id="portalName" required placeholder="Nome completo" />
-          </div>
-          <div class="field">
-            <label>WhatsApp para Contato e Confirmações</label>
-            <input type="tel" id="portalWhatsapp" required placeholder="67999999999" />
-          </div>
-          <div class="field">
-            <label>Peso Atual (kg)</label>
-            <input type="number" step="0.01" id="portalWeight" placeholder="Ex: 70.0 ou 9.5" />
-          </div>
-          <div class="field">
-            <label>Alergias Conhecidas</label>
-            <input type="text" id="portalAllergies" placeholder="Ex: Nenhuma, Dipirona..." />
-          </div>
-        </div>
-
-        <div id="portalMedBox" class="form-grid">
-          <div class="field">
-            <label>CPF</label>
-            <input type="text" id="portalCpf" placeholder="000.000.000-00" />
-          </div>
-          <div class="field">
-            <label>Convênio / Plano</label>
-            <input type="text" id="portalInsurance" placeholder="Particular, Unimed..." />
-          </div>
-        </div>
-
-        <div id="portalVetBox" class="form-grid hidden">
-          <div class="field">
-            <label>Nome do Tutor</label>
-            <input type="text" id="portalTutor" placeholder="Nome completo do tutor" />
-          </div>
-          <div class="field">
-            <label>Espécie do Pet</label>
-            <select id="portalSpecies">
-              <option value="Canino">Canino</option>
-              <option value="Felino">Felino</option>
-              <option value="Ave / Silvestre">Ave / Silvestre</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Raça do Pet</label>
-            <input type="text" id="portalBreed" placeholder="Ex: SRD, Pinscher, Siamês..." />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Motivo da Consulta / Queixa Principal (opcional)</label>
-          <input type="text" id="portalComplaint" placeholder="Ex: Check-up, dor, vacina, retorno..." />
-        </div>
-
-        <button type="submit" class="btn">Enviar Cadastro e Solicitar Atendimento</button>
-      </form>
-      <p id="portalMsg" style="margin-top: 10px; color: #4ade80; font-size: 0.88rem;"></p>
-    </div>
-
-    <div class="panel-card">
-      <h3>2. Consultar Meus Agendamentos e Receitas pelo WhatsApp</h3>
-      <div class="form-grid">
-        <div class="field">
-          <label>Digite seu WhatsApp cadastrado</label>
-          <input type="tel" id="lookupPhone" placeholder="67999999999" />
-        </div>
-        <div class="field" style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn btn-outline" style="width:100%;" onclick="lookupMyRecords()">Buscar Meus Dados</button>
-        </div>
-      </div>
-      <div id="lookupResults"></div>
     </div>
   </div>
-
-  <script src="js/store.js"></script>
-  <script>
-    function loadTenants() {
-      const db = KBSStore.getDB();
-      const sel = document.getElementById('portalTenant');
-      if (!db.tenants.length) {
-        sel.innerHTML = '<option value="">Nenhuma unidade cadastrada ainda</option>';
-        return;
-      }
-      sel.innerHTML = db.tenants.map(t => `<option value="${t.id}">${t.unitName}</option>`).join('');
-    }
-
-    function togglePortalFields() {
-      const isVet = document.getElementById('portalArea').value === 'veterinary';
-      document.getElementById('portalMedBox').classList.toggle('hidden', isVet);
-      document.getElementById('portalVetBox').classList.toggle('hidden', !isVet);
-      document.getElementById('lblPortalName').textContent = isVet ? 'Nome do Pet' : 'Seu Nome Completo';
-    }
-
-    document.getElementById('formPortalRegister').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const tenantId = document.getElementById('portalTenant').value;
-      if (!tenantId) {
-        alert('Cadastre primeiro uma unidade no sistema principal.');
-        return;
-      }
-      const area = document.getElementById('portalArea').value;
-      const res = KBSStore.portalSubmit({
-        tenantId,
-        area,
-        name: document.getElementById('portalName').value.trim(),
-        whatsapp: document.getElementById('portalWhatsapp').value.trim(),
-        weightKg: document.getElementById('portalWeight').value,
-        allergies: document.getElementById('portalAllergies').value.trim(),
-        cpf: document.getElementById('portalCpf').value.trim(),
-        insurance: document.getElementById('portalInsurance').value.trim() || 'Particular',
-        guardian: document.getElementById('portalTutor').value.trim(),
-        species: document.getElementById('portalSpecies').value,
-        breed: document.getElementById('portalBreed').value.trim(),
-        complaint: document.getElementById('portalComplaint').value.trim()
-      });
-
-      document.getElementById('portalMsg').textContent = res.message;
-      e.target.reset();
-      togglePortalFields();
-    });
-
-    function lookupMyRecords() {
-      const phone = document.getElementById('lookupPhone').value.trim().replace(/\D/g, '');
-      if (!phone) return;
-      const data = KBSStore.portalLookupByPhone(phone);
-      const box = document.getElementById('lookupResults');
-
-      if (!data.profiles.length) {
-        box.innerHTML = '<p style="color: var(--muted);">Nenhum cadastro encontrado para este WhatsApp.</p>';
-        return;
-      }
-
-      box.innerHTML = `
-        <p><strong>Fichas encontradas:</strong> ${data.profiles.map(p => p.name).join(', ')}</p>
-        <p><strong>Agendamentos:</strong> ${data.appointments.length ? data.appointments.map(a => `${a.type} (${a.status})`).join(' | ') : 'Nenhum'}</p>
-        <p><strong>Receitas / Orientações:</strong> ${data.records.length ? data.records.map(r => r.prescription || r.notes).join(' / ') : 'Nenhuma emitida ainda'}</p>
-      `;
-    }
-
-    loadTenants();
-  </script>
 </body>
 </html>
