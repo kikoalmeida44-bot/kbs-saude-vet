@@ -29,15 +29,14 @@ const KBSWhatsApp = (() => {
             message: messageText
           })
         });
-        alert('Mensagem enviada via API WhatsApp da unidade!');
+        alert('Mensagem enviada via API configurada para a unidade.');
         return true;
       } catch (err) {
-        console.warn('Falha na API configurada, abrindo WhatsApp Web/App como contingência:', err);
+        console.warn('Falha na API, abrindo WhatsApp direto:', err);
       }
     }
 
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
-    window.open(url, '_blank');
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`, '_blank');
     return true;
   }
 
