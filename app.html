@@ -15,14 +15,15 @@
         <small id="sidebarUnitMode">KBS Saúde & Vet</small>
       </div>
       <button class="nav-btn active" data-view="dashboard" onclick="openView('dashboard', this)">Visão Geral</button>
-      <button class="nav-btn" data-view="agenda" onclick="openView('agenda', this)">Agenda & Fila</button>
+      <button class="nav-btn" data-view="agenda" onclick="openView('agenda', this)">Agenda & Triagem</button>
       <button class="nav-btn" data-view="medical" onclick="openView('medical', this)">Clínica Médica</button>
       <button class="nav-btn" data-view="veterinary" onclick="openView('veterinary', this)">Clínica Veterinária</button>
       <button class="nav-btn" data-view="records" onclick="openView('records', this)">Prontuário & Receita</button>
+      <button class="nav-btn" data-view="exams" onclick="openView('exams', this)">Exames & Laudos</button>
       <button class="nav-btn" data-view="vaccines" onclick="openView('vaccines', this)">Vacinas & Retornos</button>
       <button class="nav-btn" data-view="inpatient" onclick="openView('inpatient', this)">Internação & Leitos</button>
-      <button class="nav-btn" data-view="finance" onclick="openView('finance', this)">Estoque & Financeiro</button>
-      <button class="nav-btn" data-view="settings" onclick="openView('settings', this)">Equipe & WhatsApp</button>
+      <button class="nav-btn" data-view="finance" onclick="openView('finance', this)">Estoque, Caixa & Repasse</button>
+      <button class="nav-btn" data-view="settings" onclick="openView('settings', this)">Equipe, WhatsApp & Backup</button>
     </aside>
 
     <main class="main-content">
@@ -31,25 +32,28 @@
           <strong id="topTitle" style="font-size: 1.15rem;">Visão Geral</strong>
           <div id="topUser" style="font-size: 0.8rem; color: var(--muted);"></div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="KBSStore.logout()">Sair</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="portal.html" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">Abrir Portal Paciente/Tutor</a>
+          <button class="btn btn-outline btn-sm" onclick="KBSStore.logout()">Sair</button>
+        </div>
       </div>
 
       <!-- 1. VISÃO GERAL -->
       <section id="view-dashboard" class="view-section">
         <div class="grid-kpi" id="kpiContainer"></div>
         <div class="panel-card">
-          <h3>Fila de Atendimento do Dia</h3>
+          <h3>Fila e Status do Dia</h3>
           <div id="dashboardQueueList"></div>
         </div>
       </section>
 
-      <!-- 2. AGENDA & FILA -->
+      <!-- 2. AGENDA & TRIAGEM -->
       <section id="view-agenda" class="view-section hidden">
         <div class="panel-card">
           <h3>Novo Agendamento</h3>
           <form id="formAppointment" class="form-grid">
             <div class="field">
-              <label>Área do Atendimento</label>
+              <label>Área</label>
               <select id="agArea" onchange="populateAppointmentTargets()">
                 <option value="medical">Clínica Médica (Paciente)</option>
                 <option value="veterinary">Clínica Veterinária (Pet)</option>
@@ -61,10 +65,10 @@
             </div>
             <div class="field">
               <label>Profissional</label>
-              <select id="agPractitioner" required></select>
+              <select id="agPractitioner"></select>
             </div>
             <div class="field">
-              <label>Tipo de Atendimento</label>
+              <label>Tipo</label>
               <select id="agType">
                 <option value="Consulta">Consulta</option>
                 <option value="Retorno">Retorno</option>
@@ -78,24 +82,53 @@
               <input type="datetime-local" id="agDateTime" required />
             </div>
             <div class="field">
+              <label>Valor Previsto (R$)</label>
+              <input type="number" step="0.01" id="agAmount" placeholder="0.00" />
+            </div>
+            <div class="field">
               <label>Queixa / Motivo</label>
               <input type="text" id="agComplaint" placeholder="Motivo do atendimento" />
             </div>
             <div class="field" style="display:flex; align-items:flex-end;">
-              <button type="submit" class="btn" style="width:100%;">Confirmar Agendamento</button>
+              <button type="submit" class="btn" style="width:100%;">Agendar</button>
             </div>
           </form>
         </div>
 
         <div class="panel-card">
-          <h3>Controle de Fila</h3>
+          <h3>Triagem Rápida (Sinais Vitais & Prioridade)</h3>
+          <form id="formTriage" class="form-grid">
+            <div class="field">
+              <label>Atendimento na Fila</label>
+              <select id="triAppointment" required></select>
+            </div>
+            <div class="field">
+              <label>Pressão Arterial / Temp / FC</label>
+              <input type="text" id="triVitals" required placeholder="Ex: PA 120/80 | T 38.4°C | FC 88" />
+            </div>
+            <div class="field">
+              <label>Classificação</label>
+              <select id="triPriority">
+                <option value="Normal">Normal</option>
+                <option value="Prioritário">Prioritário</option>
+                <option value="Urgência">Urgência</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-warning" style="width:100%;">Registrar Triagem</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3>Agenda e Fila em Tempo Real</h3>
           <table>
             <thead>
               <tr>
-                <th>Horário</th>
+                <th>Data/Hora</th>
                 <th>Área</th>
                 <th>Atendido</th>
-                <th>Tipo</th>
+                <th>Tipo / Triagem</th>
                 <th>Status</th>
                 <th>Ações</th>
               </tr>
@@ -105,55 +138,61 @@
         </div>
       </section>
 
-      <!-- 3. CLÍNICA MÉDICA (EXCLUSIVO PACIENTES HUMANOS) -->
+      <!-- 3. CLÍNICA MÉDICA -->
       <section id="view-medical" class="view-section hidden">
         <div class="panel-card">
-          <h3>Cadastro de Paciente — Clínica Médica</h3>
+          <h3>Cadastrar / Atualizar Paciente — Clínica Médica</h3>
           <form id="formMedicalPatient" class="form-grid">
+            <input type="hidden" id="medEditId" />
             <div class="field">
               <label>Nome Completo do Paciente</label>
-              <input type="text" id="medName" required placeholder="Nome do paciente" />
+              <input type="text" id="medName" required />
             </div>
             <div class="field">
               <label>CPF / CNS</label>
-              <input type="text" id="medCpf" placeholder="000.000.000-00" />
+              <input type="text" id="medCpf" />
             </div>
             <div class="field">
-              <label>WhatsApp do Paciente</label>
-              <input type="tel" id="medWhatsapp" required placeholder="67999999999" />
+              <label>WhatsApp</label>
+              <input type="tel" id="medWhatsapp" required />
             </div>
             <div class="field">
               <label>Convênio / Plano</label>
-              <input type="text" id="medInsurance" placeholder="Particular, Unimed, etc." />
+              <input type="text" id="medInsurance" placeholder="Particular, Unimed..." />
             </div>
             <div class="field">
               <label>Peso (kg)</label>
-              <input type="number" step="0.01" id="medWeight" placeholder="Ex: 72.5" />
+              <input type="number" step="0.01" id="medWeight" />
             </div>
             <div class="field">
               <label>Alergias / Tipo Sanguíneo</label>
-              <input type="text" id="medAllergies" placeholder="Ex: Dipirona | O+" />
+              <input type="text" id="medAllergies" />
             </div>
             <div class="field">
-              <label>Responsável Legal (se menor/incapaz)</label>
-              <input type="text" id="medGuardian" placeholder="Nome do responsável" />
+              <label>Responsável Legal</label>
+              <input type="text" id="medGuardian" />
             </div>
-            <div class="field" style="display:flex; align-items:flex-end;">
-              <button type="submit" class="btn" style="width:100%;">Salvar Paciente</button>
+            <div class="field" style="display:flex; align-items:flex-end; gap:6px;">
+              <button type="submit" class="btn" style="flex:1;">Salvar Paciente</button>
+              <button type="button" class="btn btn-outline" onclick="resetMedicalForm()">Limpar</button>
             </div>
           </form>
         </div>
 
         <div class="panel-card">
-          <h3>Pacientes Cadastrados (Clínica Médica)</h3>
+          <h3>Pacientes da Clínica Médica</h3>
+          <div class="field">
+            <input type="text" id="searchMedical" oninput="renderAll()" placeholder="Buscar paciente por nome, CPF ou convênio..." />
+          </div>
           <table>
             <thead>
               <tr>
                 <th>Paciente</th>
                 <th>CPF / CNS</th>
                 <th>Convênio</th>
-                <th>Alergias / Sangue</th>
+                <th>Alergias</th>
                 <th>WhatsApp</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody id="medicalTableBody"></tbody>
@@ -161,22 +200,23 @@
         </div>
       </section>
 
-      <!-- 4. CLÍNICA VETERINÁRIA (EXCLUSIVO TUTOR + PET) -->
+      <!-- 4. CLÍNICA VETERINÁRIA -->
       <section id="view-veterinary" class="view-section hidden">
         <div class="panel-card">
-          <h3>Cadastro de Tutor e Pet — Clínica Veterinária</h3>
+          <h3>Cadastrar / Atualizar Tutor & Pet — Clínica Veterinária</h3>
           <form id="formVetPet" class="form-grid">
+            <input type="hidden" id="vetEditId" />
             <div class="field">
               <label>Nome do Pet</label>
-              <input type="text" id="vetPetName" required placeholder="Ex: Thor, Luna" />
+              <input type="text" id="vetPetName" required />
             </div>
             <div class="field">
               <label>Nome do Tutor</label>
-              <input type="text" id="vetTutorName" required placeholder="Nome completo do tutor" />
+              <input type="text" id="vetTutorName" required />
             </div>
             <div class="field">
               <label>WhatsApp do Tutor</label>
-              <input type="tel" id="vetWhatsapp" required placeholder="67999999999" />
+              <input type="tel" id="vetWhatsapp" required />
             </div>
             <div class="field">
               <label>Espécie</label>
@@ -189,24 +229,28 @@
             </div>
             <div class="field">
               <label>Raça</label>
-              <input type="text" id="vetBreed" placeholder="Ex: Shih-tzu, SRD, Siamês" />
+              <input type="text" id="vetBreed" />
             </div>
             <div class="field">
               <label>Peso Atual (kg)</label>
-              <input type="number" step="0.01" id="vetWeight" required placeholder="Ex: 8.4" />
+              <input type="number" step="0.01" id="vetWeight" required />
             </div>
             <div class="field">
-              <label>Microchip / Temperamento</label>
-              <input type="text" id="vetTemperament" placeholder="Ex: Dócil, Chip #12345" />
+              <label>Alergias / Temperamento / Chip</label>
+              <input type="text" id="vetTemperament" />
             </div>
-            <div class="field" style="display:flex; align-items:flex-end;">
-              <button type="submit" class="btn" style="width:100%;">Salvar Tutor & Pet</button>
+            <div class="field" style="display:flex; align-items:flex-end; gap:6px;">
+              <button type="submit" class="btn" style="flex:1;">Salvar Pet & Tutor</button>
+              <button type="button" class="btn btn-outline" onclick="resetVetForm()">Limpar</button>
             </div>
           </form>
         </div>
 
         <div class="panel-card">
-          <h3>Pets e Tutores Cadastrados (Clínica Veterinária)</h3>
+          <h3>Pets e Tutores Cadastrados</h3>
+          <div class="field">
+            <input type="text" id="searchVet" oninput="renderAll()" placeholder="Buscar pet, tutor ou raça..." />
+          </div>
           <table>
             <thead>
               <tr>
@@ -215,6 +259,7 @@
                 <th>Peso</th>
                 <th>Tutor</th>
                 <th>WhatsApp</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody id="vetTableBody"></tbody>
@@ -222,17 +267,18 @@
         </div>
       </section>
 
-      <!-- 5. PRONTUÁRIO & RECEITUÁRIO -->
+      <!-- 5. PRONTUÁRIO, RECEITUÁRIO & ATESTADO -->
       <section id="view-records" class="view-section hidden">
         <div class="panel-card">
-          <h3>Prontuário & Receituário</h3>
+          <h3>Prontuário, Receita & Atestado</h3>
+          <div id="recAllergyAlert" class="alert-box hidden"></div>
           <form id="formRecord">
             <div class="form-grid">
               <div class="field">
-                <label>Área do Prontuário</label>
+                <label>Área</label>
                 <select id="recArea" onchange="populateRecordTargets()">
-                  <option value="medical">Prontuário Médico (Paciente)</option>
-                  <option value="veterinary">Prontuário Veterinário (Pet)</option>
+                  <option value="medical">Clínica Médica (Paciente)</option>
+                  <option value="veterinary">Clínica Veterinária (Pet)</option>
                 </select>
               </div>
               <div class="field">
@@ -240,34 +286,34 @@
                 <select id="recTarget" required onchange="updateDoseCalculator()"></select>
               </div>
               <div class="field">
-                <label>Sinais Vitais / Parâmetros</label>
-                <input type="text" id="recVitals" placeholder="Ex: Temp, FC, FR, PA" />
+                <label>Sinais Vitais</label>
+                <input type="text" id="recVitals" placeholder="PA, FC, FR, Temp, Peso" />
               </div>
             </div>
 
             <div class="field">
               <label>Anamnese, Exame Físico e Evolução</label>
-              <textarea id="recNotes" required placeholder="Registre avaliação clínica, diagnóstico e conduta..."></textarea>
+              <textarea id="recNotes" required></textarea>
             </div>
 
             <div style="background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 10px; margin-bottom: 12px;">
-              <strong style="font-size: 0.9rem; color: var(--primary);">Cálculo de Dose por Peso (mg/kg)</strong>
+              <strong style="font-size: 0.9rem; color: var(--primary);">Calculadora de Dose por Peso (mg/kg)</strong>
               <div class="form-grid" style="margin-top: 8px;">
                 <div class="field">
                   <label>Medicamento</label>
-                  <input type="text" id="calcMedName" placeholder="Nome do medicamento" />
+                  <input type="text" id="calcMedName" />
                 </div>
                 <div class="field">
                   <label>Dose (mg/kg)</label>
-                  <input type="number" step="0.1" id="calcMgKg" oninput="updateDoseCalculator()" placeholder="Ex: 25" />
+                  <input type="number" step="0.1" id="calcMgKg" oninput="updateDoseCalculator()" />
                 </div>
                 <div class="field">
                   <label>Concentração (mg/ml ou mg/comp)</label>
-                  <input type="number" step="0.1" id="calcConc" oninput="updateDoseCalculator()" placeholder="Ex: 500" />
+                  <input type="number" step="0.1" id="calcConc" oninput="updateDoseCalculator()" />
                 </div>
                 <div class="field">
                   <label>Dose Calculada</label>
-                  <input type="text" id="calcResult" readonly style="color: #4ade80; font-weight: 700;" />
+                  <input type="text" id="calcResult" readonly style="color:#4ade80; font-weight:700;" />
                 </div>
               </div>
               <button type="button" class="btn btn-outline btn-sm" onclick="appendCalculatedDose()">+ Inserir na Receita</button>
@@ -275,7 +321,12 @@
 
             <div class="field">
               <label>Receituário / Prescrição</label>
-              <textarea id="recPrescription" placeholder="Medicamentos, doses e posologia..."></textarea>
+              <textarea id="recPrescription"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Atestado / Declaração de Comparecimento ou Afastamento</label>
+              <input type="text" id="recCertificate" placeholder="Ex: Atesto para os devidos fins que necessita de 2 dias de repouso..." />
             </div>
 
             <button type="submit" class="btn">Salvar Registro Clínico</button>
@@ -283,15 +334,71 @@
         </div>
 
         <div class="panel-card">
-          <h3>Histórico de Prontuários</h3>
+          <h3>Histórico Clínico</h3>
           <div id="recordsHistoryList"></div>
         </div>
       </section>
 
-      <!-- 6. VACINAS & RETORNOS -->
+      <!-- 6. EXAMES & LAUDOS -->
+      <section id="view-exams" class="view-section hidden">
+        <div class="panel-card">
+          <h3>Solicitação e Resultado de Exames</h3>
+          <form id="formExam" class="form-grid">
+            <div class="field">
+              <label>Área</label>
+              <select id="exArea" onchange="populateExamTargets()">
+                <option value="medical">Clínica Médica (Paciente)</option>
+                <option value="veterinary">Clínica Veterinária (Pet)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label id="lblExTarget">Selecionar Paciente</label>
+              <select id="exTarget" required></select>
+            </div>
+            <div class="field">
+              <label>Exame Solicitado</label>
+              <input type="text" id="exName" required placeholder="Ex: Hemograma, Ultrassom, Raio-X" />
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select id="exStatus">
+                <option value="Solicitado">Solicitado</option>
+                <option value="Coletado / Em Análise">Coletado / Em Análise</option>
+                <option value="Laudo Pronto">Laudo Pronto</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Laudo / Observações / Link de Imagem ou Exame</label>
+              <textarea id="exResult" placeholder="Resultado do exame, observações ou link do arquivo..."></textarea>
+            </div>
+            <div class="field">
+              <button type="submit" class="btn">Salvar Exame</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3>Exames Registrados</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Atendido</th>
+                <th>Exame</th>
+                <th>Status</th>
+                <th>Laudo / Observação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="examsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. VACINAS & RETORNOS -->
       <section id="view-vaccines" class="view-section hidden">
         <div class="panel-card">
-          <h3>Registro de Vacinas / Retornos</h3>
+          <h3>Vacinas, Vermífugos & Retornos</h3>
           <form id="formVaccine" class="form-grid">
             <div class="field">
               <label>Área</label>
@@ -305,15 +412,15 @@
               <select id="vacTarget" required></select>
             </div>
             <div class="field">
-              <label>Vacina / Retorno</label>
-              <input type="text" id="vacName" required placeholder="Ex: V10, Antirrábica, Retorno" />
+              <label>Vacina / Protocolo / Retorno</label>
+              <input type="text" id="vacName" required />
             </div>
             <div class="field">
               <label>Lote</label>
-              <input type="text" id="vacBatch" placeholder="Lote da dose" />
+              <input type="text" id="vacBatch" />
             </div>
             <div class="field">
-              <label>Data Próximo Reforço / Retorno</label>
+              <label>Próxima Data</label>
               <input type="date" id="vacNextDate" required />
             </div>
             <div class="field" style="display:flex; align-items:flex-end;">
@@ -323,13 +430,13 @@
         </div>
 
         <div class="panel-card">
-          <h3>Próximos Reforços e Retornos</h3>
+          <h3>Agenda de Reforços e Retornos</h3>
           <table>
             <thead>
               <tr>
                 <th>Área</th>
                 <th>Nome</th>
-                <th>Vacina / Retorno</th>
+                <th>Protocolo / Retorno</th>
                 <th>Data</th>
                 <th>WhatsApp</th>
               </tr>
@@ -339,7 +446,7 @@
         </div>
       </section>
 
-      <!-- 7. INTERNAÇÃO & LEITOS -->
+      <!-- 8. INTERNAÇÃO & LEITOS -->
       <section id="view-inpatient" class="view-section hidden">
         <div class="panel-card">
           <h3>Mapa de Consultórios, Leitos e Baias</h3>
@@ -347,11 +454,11 @@
         </div>
       </section>
 
-      <!-- 8. ESTOQUE & FINANCEIRO -->
+      <!-- 9. ESTOQUE, CAIXA & REPASSE -->
       <section id="view-finance" class="view-section hidden">
         <div class="form-grid">
           <div class="panel-card">
-            <h3>Estoque de Insumos e Farmácia</h3>
+            <h3>Estoque de Farmácia & Insumos</h3>
             <form id="formInventory" class="form-grid">
               <div class="field">
                 <label>Item</label>
@@ -376,7 +483,7 @@
           </div>
 
           <div class="panel-card">
-            <h3>Financeiro da Unidade</h3>
+            <h3>Financeiro & Repasse Profissional</h3>
             <form id="formFinance" class="form-grid">
               <div class="field">
                 <label>Descrição</label>
@@ -385,31 +492,36 @@
               <div class="field">
                 <label>Tipo</label>
                 <select id="finType">
-                  <option value="income">Entrada</option>
-                  <option value="expense">Saída</option>
+                  <option value="income">Entrada (Particular / Convênio)</option>
+                  <option value="expense">Saída (Insumo / Despesa)</option>
                 </select>
               </div>
               <div class="field">
                 <label>Valor (R$)</label>
                 <input type="number" step="0.01" id="finAmount" required />
               </div>
+              <div class="field">
+                <label>Profissional (p/ cálculo de repasse)</label>
+                <select id="finPractitioner"></select>
+              </div>
               <div class="field" style="display:flex; align-items:flex-end;">
                 <button type="submit" class="btn" style="width:100%;">Lançar</button>
               </div>
             </form>
+            <div id="commissionSummary" style="margin: 10px 0; font-size: 0.85rem; color: var(--muted);"></div>
             <table>
-              <thead><tr><th>Descrição</th><th>Tipo</th><th>Valor</th></tr></thead>
+              <thead><tr><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Repasse</th></tr></thead>
               <tbody id="financeTableBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- 9. EQUIPE & WHATSAPP -->
+      <!-- 10. EQUIPE, WHATSAPP & BACKUP -->
       <section id="view-settings" class="view-section hidden">
         <div class="form-grid">
           <div class="panel-card">
-            <h3>Equipe da Unidade</h3>
+            <h3>Equipe & Comissão / Repasse</h3>
             <form id="formUser">
               <div class="field">
                 <label>Nome Completo</label>
@@ -425,8 +537,12 @@
                 </select>
               </div>
               <div class="field">
-                <label>Registro (CRM / CRMV / COREN)</label>
+                <label>Conselho (CRM / CRMV / COREN)</label>
                 <input type="text" id="usrCouncil" />
+              </div>
+              <div class="field">
+                <label>% Repasse / Comissão</label>
+                <input type="number" step="0.1" id="usrCommission" value="0" />
               </div>
               <div class="field">
                 <label>E-mail</label>
@@ -441,7 +557,7 @@
           </div>
 
           <div class="panel-card">
-            <h3>WhatsApp da Unidade</h3>
+            <h3>WhatsApp da Unidade & Backup do Sistema</h3>
             <form id="formWhatsapp">
               <div class="field">
                 <label>Endpoint Webhook / API WhatsApp</label>
@@ -455,13 +571,25 @@
                 <label>WhatsApp Oficial</label>
                 <input type="tel" id="waPhone" />
               </div>
-              <button type="submit" class="btn">Salvar Configuração</button>
+              <button type="submit" class="btn">Salvar WhatsApp</button>
             </form>
+
+            <hr style="border-color: var(--border); margin: 16px 0;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportBackupJSON()">Exportar Backup (JSON)</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Importar Backup
+                <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
           </div>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- ÁREA FORMATADA PARA IMPRESSÃO / PDF DE RECEITA E ATESTADO -->
+  <div id="printArea"></div>
 
   <script src="js/store.js"></script>
   <script src="js/whatsapp.js"></script>
