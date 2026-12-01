@@ -1,0 +1,9 @@
+{
+  "name": "KBS — Sistema Clínico, Hospitalar & Veterinário",
+  "short_name": "KBS Saúde & Vet",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "orientation": "any"
+}
