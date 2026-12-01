@@ -116,53 +116,75 @@ const KBSStore = (() => {
 
   function portalSubmit(payload) {
     const db = getDB();
-    const personId = uid(payload.area === 'veterinary' ? 'pet' : 'pat');
+    const isVet = payload.area === 'veterinary';
+    const personId = uid(isVet ? 'pet' : 'pat');
     const cleanPhone = cleanDigits(payload.whatsapp);
 
     db.patients.push({
       id: personId,
       tenantId: payload.tenantId,
-      type: payload.area === 'veterinary' ? 'pet' : 'human',
+      type: isVet ? 'pet' : 'human',
       name: payload.name,
       whatsapp: cleanPhone,
-      weightKg: payload.weightKg,
-      allergies: payload.allergies,
       cpf: payload.cpf || '',
+      birthDate: payload.birthDate || '',
+      bloodType: payload.bloodType || '',
+      weightKg: payload.weightKg || '',
+      allergies: payload.allergies || '',
       insurance: payload.insurance || 'Particular',
       guardian: payload.guardian || '',
       species: payload.species || '',
       breed: payload.breed || '',
+      temperament: payload.temperament || '',
       source: 'portal'
     });
 
-    if (payload.complaint) {
+    if (payload.complaint || payload.visitType || payload.dateTime) {
       db.appointments.push({
         id: uid('ag'),
         tenantId: payload.tenantId,
-        area: payload.area,
+        area: isVet ? 'veterinary' : 'medical',
         patientId: personId,
         practitionerId: null,
-        type: 'Consulta (Solicitação Portal)',
-        dateTime: new Date().toISOString().slice(0, 16),
-        complaint: payload.complaint,
+        type: payload.visitType || (isVet ? 'Consulta Veterinária' : 'Consulta Médica'),
+        dateTime: payload.dateTime || new Date().toISOString().slice(0, 16),
+        complaint: payload.complaint || 'Solicitação via portal',
+        amount: 0,
         status: 'Aguardando Confirmação',
-        paymentStatus: 'Pendente',
-        amount: 0
+        triage: ''
       });
     }
 
     saveDB(db);
-    return { ok: true, message: 'Cadastro enviado com sucesso! A equipe já recebeu seus dados no sistema.' };
+    return {
+      ok: true,
+      message: isVet
+        ? 'Cadastro do tutor e do pet enviado com sucesso! Você já pode consultar os detalhes abaixo pelo número do tutor.'
+        : 'Cadastro do paciente enviado com sucesso! Você já pode consultar os detalhes abaixo pelo seu número.'
+    };
   }
 
-  function portalLookupByPhone(digits) {
+  function portalLookupDetailed(digits, areaFilter) {
     const db = getDB();
-    const profiles = db.patients.filter(p => cleanDigits(p.whatsapp) === digits);
+    const expectedType = areaFilter === 'veterinary' ? 'pet' : 'human';
+    const profiles = db.patients.filter(p => p.type === expectedType && cleanDigits(p.whatsapp) === digits);
     const ids = new Set(profiles.map(p => p.id));
+
+    const tenantNames = {};
+    db.tenants.forEach(t => { tenantNames[t.id] = t.unitName; });
+
+    const practitionerNames = {};
+    db.users.forEach(u => { practitionerNames[u.id] = `${u.name}${u.council ? ' (' + u.council + ')' : ''}`; });
+
     return {
       profiles,
-      appointments: db.appointments.filter(a => ids.has(a.patientId)),
-      records: db.records.filter(r => ids.has(r.patientId))
+      tenantNames,
+      practitionerNames,
+      appointments: db.appointments.filter(a => ids.has(a.patientId) && (a.area || 'medical') === areaFilter),
+      exams: db.exams.filter(ex => ids.has(ex.patientId) && (ex.area || 'medical') === areaFilter),
+      vaccines: db.vaccines.filter(v => ids.has(v.patientId) && (v.area || 'veterinary') === areaFilter),
+      records: db.records.filter(r => ids.has(r.patientId) && (r.area || 'medical') === areaFilter),
+      beds: db.beds.filter(b => ids.has(b.patientId) && (b.area || 'medical') === areaFilter)
     };
   }
 
@@ -177,6 +199,6 @@ const KBSStore = (() => {
     login,
     getContext,
     portalSubmit,
-    portalLookupByPhone
+    portalLookupDetailed
   };
 })();
