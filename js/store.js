@@ -1,12 +1,6 @@
 const KBSStore = (() => {
-  const DB_KEY = 'kbs_saude_vet_db_v1';
-  const SESSION_KEY = 'kbs_saude_vet_session_v1';
-
-  const CLOUD_CONFIG = {
-    enabled: false,
-    supabaseUrl: '',
-    supabaseAnonKey: ''
-  };
+  const DB_KEY = 'kbs_saude_vet_db_v2';
+  const SESSION_KEY = 'kbs_saude_vet_session_v2';
 
   function getDB() {
     const raw = localStorage.getItem(DB_KEY);
@@ -14,10 +8,10 @@ const KBSStore = (() => {
     const initial = {
       tenants: [],
       users: [],
-      guardians: [],
       patients: [],
       appointments: [],
       records: [],
+      exams: [],
       vaccines: [],
       beds: [],
       inventory: [],
@@ -33,7 +27,11 @@ const KBSStore = (() => {
   }
 
   function uid(prefix = 'id') {
-    return prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
+
+  function cleanDigits(v) {
+    return (v || '').replace(/\D/g, '');
   }
 
   function getSession() {
@@ -46,7 +44,7 @@ const KBSStore = (() => {
     window.location.href = 'index.html';
   }
 
-  function registerTenant({ unitName, operationMode, whatsapp, adminName, council, email, password }) {
+  function registerTenant({ unitName, cnpj, address, operationMode, whatsapp, adminName, council, email, password }) {
     const db = getDB();
     if (db.users.some(u => u.email === email)) {
       return { ok: false, message: 'Este e-mail já está cadastrado.' };
@@ -59,6 +57,8 @@ const KBSStore = (() => {
       id: tenantId,
       brand: 'KBS',
       unitName,
+      cnpj: cnpj || '',
+      address: address || '',
       operationMode,
       whatsapp,
       createdAt: new Date().toISOString()
@@ -70,25 +70,23 @@ const KBSStore = (() => {
       name: adminName,
       council: council || 'Gestor',
       role: 'admin',
+      commissionPercent: 0,
       email,
       password
     });
 
-    const defaultBeds = [
-      { id: uid('bed'), tenantId, name: 'Consultório 01', type: 'Consultório', patientId: null, notes: '' },
-      { id: uid('bed'), tenantId, name: 'Leito / Baia 01', type: 'Internação', patientId: null, notes: '' },
-      { id: uid('bed'), tenantId, name: 'Leito / Baia 02', type: 'Internação', patientId: null, notes: '' },
-      { id: uid('bed'), tenantId, name: 'Sala Cirúrgica / Procedimentos', type: 'Cirurgia', patientId: null, notes: '' }
-    ];
-    db.beds.push(...defaultBeds);
+    db.beds.push(
+      { id: uid('bed'), tenantId, name: 'Consultório 01', type: 'Consultório', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Consultório 02', type: 'Consultório', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Leito / Baia 01', type: 'Internação', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Leito / Baia 02', type: 'Internação', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Sala Cirúrgica / Procedimentos', type: 'Cirurgia', patientId: null, area: null, notes: '' }
+    );
 
     db.whatsappSettings[tenantId] = {
-      provider: 'webhook_custom',
       endpoint: '',
       token: '',
-      phone: whatsapp,
-      autoConfirm: true,
-      autoVaccineReminder: true
+      phone: whatsapp
     };
 
     saveDB(db);
@@ -116,15 +114,69 @@ const KBSStore = (() => {
     return { db, tenant, user };
   }
 
+  function portalSubmit(payload) {
+    const db = getDB();
+    const personId = uid(payload.area === 'veterinary' ? 'pet' : 'pat');
+    const cleanPhone = cleanDigits(payload.whatsapp);
+
+    db.patients.push({
+      id: personId,
+      tenantId: payload.tenantId,
+      type: payload.area === 'veterinary' ? 'pet' : 'human',
+      name: payload.name,
+      whatsapp: cleanPhone,
+      weightKg: payload.weightKg,
+      allergies: payload.allergies,
+      cpf: payload.cpf || '',
+      insurance: payload.insurance || 'Particular',
+      guardian: payload.guardian || '',
+      species: payload.species || '',
+      breed: payload.breed || '',
+      source: 'portal'
+    });
+
+    if (payload.complaint) {
+      db.appointments.push({
+        id: uid('ag'),
+        tenantId: payload.tenantId,
+        area: payload.area,
+        patientId: personId,
+        practitionerId: null,
+        type: 'Consulta (Solicitação Portal)',
+        dateTime: new Date().toISOString().slice(0, 16),
+        complaint: payload.complaint,
+        status: 'Aguardando Confirmação',
+        paymentStatus: 'Pendente',
+        amount: 0
+      });
+    }
+
+    saveDB(db);
+    return { ok: true, message: 'Cadastro enviado com sucesso! A equipe já recebeu seus dados no sistema.' };
+  }
+
+  function portalLookupByPhone(digits) {
+    const db = getDB();
+    const profiles = db.patients.filter(p => cleanDigits(p.whatsapp) === digits);
+    const ids = new Set(profiles.map(p => p.id));
+    return {
+      profiles,
+      appointments: db.appointments.filter(a => ids.has(a.patientId)),
+      records: db.records.filter(r => ids.has(r.patientId))
+    };
+  }
+
   return {
-    CLOUD_CONFIG,
     getDB,
     saveDB,
     uid,
+    cleanDigits,
     getSession,
     logout,
     registerTenant,
     login,
-    getContext
+    getContext,
+    portalSubmit,
+    portalLookupByPhone
   };
 })();
