@@ -3,57 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KBS — Login & Cadastro da Unidade</title>
+  <title>KBS — Acesso Clínico, Hospitalar & Veterinário</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .home-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .top-bar-home {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dual-tracks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .track-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .track-card.med { border-top: 4px solid var(--primary); }
+    .track-card.vet { border-top: 4px solid var(--vet); }
+    .track-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .btn-vet {
+      background: var(--vet);
+      color: #fff;
+    }
+    .btn-vet:hover {
+      background: #9333ea;
+    }
+    .btn-lg {
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+  </style>
 </head>
 <body>
-  <div class="auth-wrapper">
-    <div class="auth-box">
-      <div class="brand-header">
+  <div class="home-wrap">
+    <div class="top-bar-home">
+      <div>
+        <h1 style="margin:0; font-size:1.4rem; color:var(--primary);">KBS — Sistema Clínico, Hospitalar & Veterinário</h1>
+        <small style="color:var(--muted);">Ambientes separados para Clínica Médica / Pequeno Hospital e Clínica Veterinária</small>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="focusUnitBox('login')">Login da Unidade</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="focusUnitBox('register')">Cadastrar Nova Unidade</button>
+      </div>
+    </div>
+
+    <!-- DOIS CAMINHOS GRANDES E SEPARADOS: CLÍNICA MÉDICA / HOSPITAL vs VETERINÁRIA -->
+    <div class="dual-tracks">
+      <!-- BLOCO 1: CLÍNICA MÉDICA / PEQUENO HOSPITAL + PACIENTE -->
+      <div class="track-card med">
         <div>
-          <h1>KBS — Saúde & Vet</h1>
-          <small style="color: var(--muted);">Clínicas Médicas, Pequenos Hospitais & Veterinária</small>
+          <span class="badge badge-medical">CLÍNICA MÉDICA & PEQUENO HOSPITAL</span>
+          <h2 style="margin:10px 0 6px; font-size:1.2rem;">Área do Paciente</h2>
+          <p style="margin:0; color:var(--muted); font-size:0.9rem; line-height:1.45;">
+            Faça seu cadastro completo de paciente, preencha alergias/convênio e consulte todos os detalhes do seu agendamento, fila, exames e receitas pelo seu número de WhatsApp.
+          </p>
         </div>
-        <a href="portal.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Portal Paciente / Tutor</a>
+        <div class="track-actions">
+          <a href="portal-medico.html#cadastro" class="btn btn-lg">Cadastrar Paciente (Médica / Hospital)</a>
+          <a href="portal-medico.html#consultar" class="btn btn-outline btn-lg">Consultar Meu Agendamento pelo Número</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="focusUnitBox('login', 'medical')">Acesso Equipe / Hospital / Clínica Médica</button>
+        </div>
       </div>
 
+      <!-- BLOCO 2: CLÍNICA VETERINÁRIA + TUTOR & PET -->
+      <div class="track-card vet">
+        <div>
+          <span class="badge badge-vet">CLÍNICA VETERINÁRIA</span>
+          <h2 style="margin:10px 0 6px; font-size:1.2rem;">Área do Tutor & Pet</h2>
+          <p style="margin:0; color:var(--muted); font-size:0.9rem; line-height:1.45;">
+            Cadastre o tutor e o pet (espécie, raça, peso, temperamento) e acompanhe todos os detalhes da consulta, vacinas, internação/baia e prescrições pelo número do tutor.
+          </p>
+        </div>
+        <div class="track-actions">
+          <a href="portal-vet.html#cadastro" class="btn btn-vet btn-lg">Cadastrar Tutor & Pet (Veterinária)</a>
+          <a href="portal-vet.html#consultar" class="btn btn-outline btn-lg">Consultar Agendamento do Pet pelo Número</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="focusUnitBox('login', 'veterinary')">Acesso Equipe / Clínica Veterinária</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAIXA DE LOGIN E CADASTRO DA UNIDADE (CLÍNICA / HOSPITAL / VETERINÁRIA) -->
+    <div class="panel-card" id="unitAuthCard" style="max-width: 560px; margin: 0 auto;">
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Entrar no Sistema</button>
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Login da Unidade / Equipe</button>
         <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Cadastrar Unidade</button>
       </div>
 
       <form id="formLogin">
         <div class="field">
-          <label>E-mail de acesso</label>
+          <label>E-mail de acesso da unidade / profissional</label>
           <input type="email" id="loginEmail" required placeholder="admin@clinica.com.br" />
         </div>
         <div class="field">
           <label>Senha</label>
           <input type="password" id="loginPassword" required placeholder="••••••••" />
         </div>
-        <button type="submit" class="btn" style="width: 100%;">Acessar Sistema da Unidade</button>
+        <button type="submit" class="btn" style="width: 100%;">Entrar no Painel da Unidade</button>
       </form>
 
       <form id="formRegister" class="hidden">
         <div class="field">
           <label>Nome da Clínica / Pequeno Hospital / Veterinária</label>
-          <input type="text" id="unitName" required placeholder="Ex: Clínica & Hospital São Lucas" />
+          <input type="text" id="unitName" required placeholder="Ex: Hospital & Vet São Lucas" />
         </div>
         <div class="field">
-          <label>CNPJ / Documento da Unidade</label>
+          <label>CNPJ / Documento</label>
           <input type="text" id="unitCnpj" placeholder="00.000.000/0001-00" />
         </div>
         <div class="field">
-          <label>Endereço Completo</label>
+          <label>Endereço da Unidade</label>
           <input type="text" id="unitAddress" placeholder="Rua / Av., número, bairro, cidade - UF" />
         </div>
         <div class="field">
-          <label>Perfil de Atendimento</label>
+          <label>Perfil da Unidade</label>
           <select id="operationMode" required>
-            <option value="both">Completo (Clínica Médica / Hospital + Veterinária)</option>
             <option value="medical">Clínica Médica / Pequeno Hospital</option>
-            <option value="veterinary">Clínica Veterinária / Hospital Vet</option>
+            <option value="veterinary">Clínica Veterinária</option>
+            <option value="both">Ambos (Clínica Médica / Hospital + Veterinária)</option>
           </select>
         </div>
         <div class="field">
@@ -76,7 +169,7 @@
           <label>Senha</label>
           <input type="password" id="adminPassword" required minlength="6" placeholder="Mínimo 6 caracteres" />
         </div>
-        <button type="submit" class="btn" style="width: 100%;">Criar Unidade no Sistema</button>
+        <button type="submit" class="btn" style="width: 100%;">Criar Conta da Unidade</button>
       </form>
 
       <p id="authMsg" style="margin-top: 12px; font-size: 0.85rem; color: #4ade80;"></p>
@@ -96,6 +189,14 @@
       document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
       document.getElementById('formRegister').classList.toggle('hidden', isLogin);
       document.getElementById('authMsg').textContent = '';
+    }
+
+    function focusUnitBox(tab, preselectMode) {
+      switchAuthTab(tab);
+      if (preselectMode) {
+        document.getElementById('operationMode').value = preselectMode;
+      }
+      document.getElementById('unitAuthCard').scrollIntoView({ behavior: 'smooth' });
     }
 
     document.getElementById('formLogin').addEventListener('submit', (e) => {
