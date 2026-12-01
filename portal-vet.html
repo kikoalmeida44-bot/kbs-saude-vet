@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBS — Portal do Tutor & Pet (Clínica Veterinária)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .portal-wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 40px; }
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="topbar">
+      <div>
+        <span class="badge badge-vet">CLÍNICA VETERINÁRIA</span>
+        <h1 style="margin:6px 0 2px; font-size:1.3rem;">Portal do Tutor & Pet</h1>
+        <small style="color:var(--muted);">Cadastro completo do tutor e do pet e acompanhamento detalhado de atendimentos, vacinas e internação</small>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="portal-medico.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Ir para Portal Médico</a>
+        <a href="index.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Início / Login</a>
+      </div>
+    </div>
+
+    <!-- CADASTRO AMPLO DO TUTOR E DO PET -->
+    <div class="panel-card" id="cadastro">
+      <h3>Cadastro Completo de Tutor e Pet</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px; margin-bottom:14px;">
+        Preencha os dados do tutor e do pet para agendar consultas, vacinas, exames ou acompanhar internação.
+      </p>
+
+      <form id="formVetPortal">
+        <div class="form-grid">
+          <div class="field">
+            <label>Clínica Veterinária *</label>
+            <select id="vetPortalTenant" required></select>
+          </div>
+          <div class="field">
+            <label>Nome Completo do Tutor *</label>
+            <input type="text" id="vetPortalTutor" required placeholder="Nome do tutor" />
+          </div>
+          <div class="field">
+            <label>Número de WhatsApp do Tutor *</label>
+            <input type="tel" id="vetPortalPhone" required placeholder="Ex: 67999999999" />
+          </div>
+          <div class="field">
+            <label>CPF do Tutor</label>
+            <input type="text" id="vetPortalCpf" placeholder="000.000.000-00" />
+          </div>
+          <div class="field">
+            <label>Nome do Pet *</label>
+            <input type="text" id="vetPortalPetName" required placeholder="Ex: Thor, Mel, Luna" />
+          </div>
+          <div class="field">
+            <label>Espécie *</label>
+            <select id="vetPortalSpecies">
+              <option value="Canino">Canino (Cão)</option>
+              <option value="Felino">Felino (Gato)</option>
+              <option value="Ave / Silvestre">Ave / Silvestre</option>
+              <option value="Equino / Bovino">Equino / Bovino</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Raça / Pelagem</label>
+            <input type="text" id="vetPortalBreed" placeholder="Ex: Shih-tzu, SRD, Siamês" />
+          </div>
+          <div class="field">
+            <label>Peso Atual do Pet (kg) *</label>
+            <input type="number" step="0.01" id="vetPortalWeight" required placeholder="Ex: 8.5" />
+          </div>
+          <div class="field">
+            <label>Microchip / Temperamento / Alergias</label>
+            <input type="text" id="vetPortalTemperament" placeholder="Ex: Dócil, alérgico a pulgas" />
+          </div>
+          <div class="field">
+            <label>Tipo de Atendimento</label>
+            <select id="vetPortalVisitType">
+              <option value="Consulta">Consulta Veterinária</option>
+              <option value="Vacinação">Vacinação</option>
+              <option value="Retorno">Retorno</option>
+              <option value="Exame">Exame / Ultrassom / Raio-X</option>
+              <option value="Cirurgia / Internação">Cirurgia / Internação</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Data/Hora Preferencial</label>
+            <input type="datetime-local" id="vetPortalDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Motivo do Atendimento / Sintomas do Pet</label>
+          <textarea id="vetPortalComplaint" placeholder="Ex: Falta de apetite, vacina de reforço, vômito, check-up..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-vet" style="padding:12px 20px;">Concluir Cadastro do Tutor & Pet</button>
+      </form>
+      <p id="vetPortalMsg" style="margin-top:12px; color:#4ade80; font-size:0.9rem;"></p>
+    </div>
+
+    <!-- CONSULTA DETALHADA PELO NÚMERO DO TUTOR -->
+    <div class="panel-card" id="consultar">
+      <h3>Consultar Detalhes do Agendamento, Vacinas e Internação pelo Número</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px; margin-bottom:14px;">
+        Digite o número de WhatsApp do tutor para consultar todos os detalhes dos atendimentos dos pets, status na fila, vacinas, exames, internação e receitas.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Número de WhatsApp do Tutor</label>
+          <input type="tel" id="vetLookupPhone" placeholder="Ex: 67999999999" />
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button type="button" class="btn btn-vet" style="width:100%;" onclick="searchVetDetails()">Ver Detalhes do Agendamento do Pet</button>
+        </div>
+      </div>
+
+      <div id="vetLookupOutput" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    function initVetPortal() {
+      const db = KBSStore.getDB();
+      const vetTenants = db.tenants.filter(t => t.operationMode === 'veterinary' || t.operationMode === 'both');
+      const sel = document.getElementById('vetPortalTenant');
+      if (!vetTenants.length) {
+        sel.innerHTML = '<option value="">Nenhuma clínica veterinária cadastrada ainda</option>';
+        return;
+      }
+      sel.innerHTML = vetTenants.map(t => `<option value="${t.id}">${t.unitName}${t.address ? ' — ' + t.address : ''}</option>`).join('');
+    }
+
+    document.getElementById('formVetPortal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tenantId = document.getElementById('vetPortalTenant').value;
+      if (!tenantId) {
+        alert('Cadastre primeiro uma unidade de Clínica Veterinária na tela inicial.');
+        return;
+      }
+      const phone = document.getElementById('vetPortalPhone').value.trim();
+      const res = KBSStore.portalSubmit({
+        tenantId,
+        area: 'veterinary',
+        guardian: document.getElementById('vetPortalTutor').value.trim(),
+        whatsapp: phone,
+        cpf: document.getElementById('vetPortalCpf').value.trim(),
+        name: document.getElementById('vetPortalPetName').value.trim(),
+        species: document.getElementById('vetPortalSpecies').value,
+        breed: document.getElementById('vetPortalBreed').value.trim(),
+        weightKg: document.getElementById('vetPortalWeight').value,
+        temperament: document.getElementById('vetPortalTemperament').value.trim(),
+        allergies: document.getElementById('vetPortalTemperament').value.trim(),
+        visitType: document.getElementById('vetPortalVisitType').value,
+        dateTime: document.getElementById('vetPortalDate').value,
+        complaint: document.getElementById('vetPortalComplaint').value.trim()
+      });
+
+      document.getElementById('vetPortalMsg').textContent = res.message;
+      document.getElementById('vetLookupPhone').value = phone;
+      searchVetDetails();
+      e.target.reset();
+    });
+
+    function searchVetDetails() {
+      const digits = KBSStore.cleanDigits(document.getElementById('vetLookupPhone').value);
+      const out = document.getElementById('vetLookupOutput');
+      if (!digits) {
+        out.innerHTML = '<p style="color:var(--muted);">Digite o número de WhatsApp do tutor para consultar.</p>';
+        return;
+      }
+
+      const data = KBSStore.portalLookupDetailed(digits, 'veterinary');
+      if (!data.profiles.length) {
+        out.innerHTML = '<div class="detail-card"><p style="margin:0; color:var(--muted);">Nenhum cadastro de tutor/pet encontrado para este número.</p></div>';
+        return;
+      }
+
+      out.innerHTML = data.profiles.map(p => {
+        const myAppts = data.appointments.filter(a => a.patientId === p.id);
+        const myVaccines = data.vaccines.filter(v => v.patientId === p.id);
+        const myExams = data.exams.filter(ex => ex.patientId === p.id);
+        const myRecords = data.records.filter(r => r.patientId === p.id);
+        const myBeds = data.beds.filter(b => b.patientId === p.id);
+
+        return `
+          <div class="detail-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="font-size:1.05rem;">Pet: ${p.name}</strong>
+                <div style="font-size:0.82rem; color:#c084fc;">${data.tenantNames[p.tenantId] || 'Clínica Veterinária'}</div>
+              </div>
+              <span class="badge badge-vet">${p.species || 'Pet'}</span>
+            </div>
+
+            <div class="detail-grid">
+              <div><strong>Tutor:</strong> ${p.guardian || 'Não informado'}</div>
+              <div><strong>Espécie / Raça:</strong> ${p.species || '-'} ${p.breed ? '• ' + p.breed : ''}</div>
+              <div><strong>Peso:</strong> ${p.weightKg ? p.weightKg + ' kg' : 'Não informado'}</div>
+              <div><strong>Temperamento / Obs.:</strong> ${p.temperament || 'Não informado'}</div>
+            </div>
+
+            ${myBeds.length ? `<div style="margin-top:10px; padding:8px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4);">
+              <strong>Internação Ativa:</strong> ${myBeds.map(b => `${b.name} (${b.notes || 'Em observação'})`).join(' | ')}
+            </div>` : ''}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Detalhes dos Agendamentos do Pet (${myAppts.length})</strong>
+            ${myAppts.length ? myAppts.map(a => `
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; font-size:0.86rem;">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <strong>${a.type || 'Consulta'}</strong>
+                  <span class="badge badge-warn">${a.status}</span>
+                </div>
+                <div style="margin-top:4px;"><strong>Data / Hora:</strong> ${a.dateTime ? new Date(a.dateTime).toLocaleString('pt-BR') : 'A confirmar pela clínica'}</div>
+                <div><strong>Veterinário(a):</strong> ${data.practitionerNames[a.practitionerId] || 'A definir pela clínica'}</div>
+                <div><strong>Triagem / Prioridade:</strong> ${a.triage || 'Aguardando triagem'}</div>
+                <div><strong>Motivo / Sintomas:</strong> ${a.complaint || 'Não informado'}</div>
+                <div><strong>Valor:</strong> ${a.amount > 0 ? 'R$ ' + Number(a.amount).toFixed(2) : 'A confirmar'}</div>
+              </div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.85rem; margin:6px 0;">Nenhum agendamento encontrado para este pet.</p>'}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Vacinas & Próximos Reforços (${myVaccines.length})</strong>
+            ${myVaccines.length ? myVaccines.map(v => `
+              <div style="font-size:0.85rem; margin-top:6px;">• <strong>${v.name}</strong> ${v.batch ? '(Lote: ' + v.batch + ')' : ''} — Próxima data: <b>${v.nextDate}</b></div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.84rem; margin:4px 0;">Nenhuma vacina registrada.</p>'}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Exames (${myExams.length})</strong>
+            ${myExams.length ? myExams.map(ex => `
+              <div style="font-size:0.85rem; margin-top:6px;">• <strong>${ex.name}</strong> — Status: <b>${ex.status}</b> ${ex.result ? '| Resultado/Obs: ' + ex.result : ''}</div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.84rem; margin:4px 0;">Nenhum exame registrado.</p>'}
+
+            <hr style="border-color:var(--border); margin:12px 0;" />
+            <strong style="font-size:0.92rem;">Prescrições & Orientações Veterinárias (${myRecords.length})</strong>
+            ${myRecords.length ? myRecords.map(r => `
+              <div style="background:var(--bg); border-radius:8px; padding:8px; margin-top:6px; font-size:0.85rem; white-space:pre-line;">
+                <small style="color:var(--muted);">${r.createdAt} — ${r.authorName}</small>\n${r.prescription || r.notes}
+              </div>
+            `).join('') : '<p style="color:var(--muted); font-size:0.84rem; margin:4px 0;">Nenhuma prescrição registrada ainda.</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    initVetPortal();
+    if (window.location.hash === '#consultar') {
+      document.getElementById('consultar').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
