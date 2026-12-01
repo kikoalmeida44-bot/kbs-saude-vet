@@ -11,8 +11,11 @@
   <div class="auth-wrapper">
     <div class="auth-box">
       <div class="brand-header">
-        <h1>KBS — Saúde & Vet</h1>
-        <span style="color: var(--muted); font-size: 0.8rem;">Sistema Clínico & Hospitalar</span>
+        <div>
+          <h1>KBS — Saúde & Vet</h1>
+          <small style="color: var(--muted);">Clínicas Médicas, Pequenos Hospitais & Veterinária</small>
+        </div>
+        <a href="portal.html" class="btn btn-outline btn-sm" style="text-decoration:none;">Portal Paciente / Tutor</a>
       </div>
 
       <div class="tabs">
@@ -20,7 +23,6 @@
         <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Cadastrar Unidade</button>
       </div>
 
-      <!-- LOGIN -->
       <form id="formLogin">
         <div class="field">
           <label>E-mail de acesso</label>
@@ -30,14 +32,21 @@
           <label>Senha</label>
           <input type="password" id="loginPassword" required placeholder="••••••••" />
         </div>
-        <button type="submit" class="btn" style="width: 100%;">Acessar Painel</button>
+        <button type="submit" class="btn" style="width: 100%;">Acessar Sistema da Unidade</button>
       </form>
 
-      <!-- CADASTRO DE NOVA CLÍNICA / PEQUENO HOSPITAL / VETERINÁRIA -->
       <form id="formRegister" class="hidden">
         <div class="field">
-          <label>Nome da Clínica / Hospital / Veterinária</label>
-          <input type="text" id="unitName" required placeholder="Ex: Hospital & Vet São Lucas" />
+          <label>Nome da Clínica / Pequeno Hospital / Veterinária</label>
+          <input type="text" id="unitName" required placeholder="Ex: Clínica & Hospital São Lucas" />
+        </div>
+        <div class="field">
+          <label>CNPJ / Documento da Unidade</label>
+          <input type="text" id="unitCnpj" placeholder="00.000.000/0001-00" />
+        </div>
+        <div class="field">
+          <label>Endereço Completo</label>
+          <input type="text" id="unitAddress" placeholder="Rua / Av., número, bairro, cidade - UF" />
         </div>
         <div class="field">
           <label>Perfil de Atendimento</label>
@@ -52,11 +61,11 @@
           <input type="tel" id="unitWhatsapp" required placeholder="67999999999" />
         </div>
         <div class="field">
-          <label>Nome do Responsável / Administrador</label>
-          <input type="text" id="adminName" required placeholder="Dr(a). / Gestor(a)" />
+          <label>Nome do Administrador / Responsável</label>
+          <input type="text" id="adminName" required placeholder="Nome completo" />
         </div>
         <div class="field">
-          <label>Registro Profissional (opcional - CRM/CRMV)</label>
+          <label>Registro Profissional (CRM / CRMV / COREN)</label>
           <input type="text" id="adminCouncil" placeholder="Ex: CRM-MS 1234 ou CRMV-MS 5678" />
         </div>
         <div class="field">
@@ -67,7 +76,7 @@
           <label>Senha</label>
           <input type="password" id="adminPassword" required minlength="6" placeholder="Mínimo 6 caracteres" />
         </div>
-        <button type="submit" class="btn" style="width: 100%;">Criar Sistema da Unidade</button>
+        <button type="submit" class="btn" style="width: 100%;">Criar Unidade no Sistema</button>
       </form>
 
       <p id="authMsg" style="margin-top: 12px; font-size: 0.85rem; color: #4ade80;"></p>
@@ -91,9 +100,10 @@
 
     document.getElementById('formLogin').addEventListener('submit', (e) => {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
-      const res = KBSStore.login(email, password);
+      const res = KBSStore.login(
+        document.getElementById('loginEmail').value.trim().toLowerCase(),
+        document.getElementById('loginPassword').value
+      );
       if (!res.ok) {
         document.getElementById('authMsg').style.color = '#f87171';
         document.getElementById('authMsg').textContent = res.message;
@@ -106,6 +116,8 @@
       e.preventDefault();
       const res = KBSStore.registerTenant({
         unitName: document.getElementById('unitName').value.trim(),
+        cnpj: document.getElementById('unitCnpj').value.trim(),
+        address: document.getElementById('unitAddress').value.trim(),
         operationMode: document.getElementById('operationMode').value,
         whatsapp: document.getElementById('unitWhatsapp').value.trim(),
         adminName: document.getElementById('adminName').value.trim(),
