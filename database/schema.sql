@@ -1,115 +1,204 @@
+const KBSStore = (() => {
+  const DB_KEY = 'kbs_saude_vet_db_v2';
+  const SESSION_KEY = 'kbs_saude_vet_session_v2';
 
-create table if not exists tenants (
-  id uuid primary key default gen_random_uuid(),
-  company_brand text not null default 'KBS',
-  unit_name text not null,
-  document_cnpj text,
-  phone_whatsapp text,
-  address_line text,
-  city text,
-  state text,
-  operation_mode text not null check (operation_mode in ('medical', 'veterinary', 'both')),
-  has_inpatient boolean not null default false,
-  status text not null default 'active' check (status in ('trial', 'active', 'suspended')),
-  created_at timestamptz not null default now()
-);
+  function getDB() {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+    const initial = {
+      tenants: [],
+      users: [],
+      patients: [],
+      appointments: [],
+      records: [],
+      exams: [],
+      vaccines: [],
+      beds: [],
+      inventory: [],
+      financial: [],
+      whatsappSettings: {}
+    };
+    localStorage.setItem(DB_KEY, JSON.stringify(initial));
+    return initial;
+  }
 
-create table if not exists users (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  auth_user_id uuid unique,
-  full_name text not null,
-  email text not null,
-  role text not null check (role in ('admin', 'reception', 'nursing', 'practitioner', 'pharmacy')),
-  professional_council text,
-  council_number text,
-  commission_percent numeric(5,2) default 0,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now(),
-  unique (tenant_id, email)
-);
+  function saveDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
 
-create table if not exists guardians (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  full_name text not null,
-  cpf text,
-  phone_whatsapp text,
-  email text,
-  address_line text,
-  notes text,
-  created_at timestamptz not null default now()
-);
+  function uid(prefix = 'id') {
+    return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
 
-create table if not exists patients (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  guardian_id uuid references guardians(id) on delete set null,
-  patient_type text not null check (patient_type in ('human', 'pet')),
-  name text not null,
-  birth_date date,
-  sex text check (sex in ('M', 'F', 'other')),
-  weight_kg numeric(6,2),
-  cpf text,
-  cns text,
-  blood_type text,
-  allergies text,
-  insurance_name text,
-  species text,
-  breed text,
-  coat_color text,
-  neutered boolean,
-  microchip_code text,
-  temperament text,
-  created_at timestamptz not null default now()
-);
+  function cleanDigits(v) {
+    return (v || '').replace(/\D/g, '');
+  }
 
-create table if not exists rooms_or_beds (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  name text not null,
-  resource_type text not null check (resource_type in ('consulting_room', 'exam_room', 'surgery', 'ward_bed')),
-  is_occupied boolean not null default false,
-  created_at timestamptz not null default now()
-);
+  function getSession() {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }
 
-create table if not exists appointments (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  patient_id uuid not null references patients(id) on delete cascade,
-  practitioner_id uuid references users(id) on delete set null,
-  room_id uuid references rooms_or_beds(id) on delete set null,
-  scheduled_at timestamptz not null,
-  duration_minutes int not null default 30,
-  visit_type text not null check (visit_type in ('first_visit', 'return_visit', 'exam', 'procedure_surgery', 'vaccination', 'inpatient')),
-  queue_status text not null default 'scheduled' check (
-    queue_status in ('scheduled', 'confirmed', 'waiting_room', 'triage', 'in_service', 'hospitalized', 'finished', 'canceled')
-  ),
-  chief_complaint text,
-  created_at timestamptz not null default now()
-);
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'index.html';
+  }
 
-create table if not exists medical_records (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references tenants(id) on delete cascade,
-  patient_id uuid not null references patients(id) on delete cascade,
-  appointment_id uuid references appointments(id) on delete set null,
-  author_id uuid not null references users(id),
-  record_type text not null check (record_type in ('anamnesis', 'evolution', 'triage', 'prescription', 'vaccine', 'addendum')),
-  vital_signs jsonb default '{}'::jsonb,
-  clinical_notes text not null,
-  prescription_data jsonb default '[]'::jsonb,
-  is_signed boolean not null default true,
-  created_at timestamptz not null default now()
-);
+  function registerTenant({ unitName, cnpj, address, operationMode, whatsapp, adminName, council, email, password }) {
+    const db = getDB();
+    if (db.users.some(u => u.email === email)) {
+      return { ok: false, message: 'Este e-mail já está cadastrado.' };
+    }
 
-create table if not exists whatsapp_settings (
-  tenant_id uuid primary key references tenants(id) on delete cascade,
-  provider_type text not null default 'webhook_custom',
-  instance_or_phone text,
-  api_endpoint text,
-  notify_confirmation boolean not null default true,
-  notify_reminder_24h boolean not null default true,
-  notify_return_vaccine boolean not null default true,
-  updated_at timestamptz not null default now()
-);
+    const tenantId = uid('tenant');
+    const userId = uid('user');
+
+    db.tenants.push({
+      id: tenantId,
+      brand: 'KBS',
+      unitName,
+      cnpj: cnpj || '',
+      address: address || '',
+      operationMode,
+      whatsapp,
+      createdAt: new Date().toISOString()
+    });
+
+    db.users.push({
+      id: userId,
+      tenantId,
+      name: adminName,
+      council: council || 'Gestor',
+      role: 'admin',
+      commissionPercent: 0,
+      email,
+      password
+    });
+
+    db.beds.push(
+      { id: uid('bed'), tenantId, name: 'Consultório 01', type: 'Consultório', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Consultório 02', type: 'Consultório', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Leito / Baia 01', type: 'Internação', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Leito / Baia 02', type: 'Internação', patientId: null, area: null, notes: '' },
+      { id: uid('bed'), tenantId, name: 'Sala Cirúrgica / Procedimentos', type: 'Cirurgia', patientId: null, area: null, notes: '' }
+    );
+
+    db.whatsappSettings[tenantId] = {
+      endpoint: '',
+      token: '',
+      phone: whatsapp
+    };
+
+    saveDB(db);
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ tenantId, userId }));
+    return { ok: true };
+  }
+
+  function login(email, password) {
+    const db = getDB();
+    const user = db.users.find(u => u.email === email && u.password === password);
+    if (!user) {
+      return { ok: false, message: 'E-mail ou senha inválidos.' };
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ tenantId: user.tenantId, userId: user.id }));
+    return { ok: true };
+  }
+
+  function getContext() {
+    const session = getSession();
+    if (!session) return null;
+    const db = getDB();
+    const tenant = db.tenants.find(t => t.id === session.tenantId);
+    const user = db.users.find(u => u.id === session.userId);
+    if (!tenant || !user) return null;
+    return { db, tenant, user };
+  }
+
+  function portalSubmit(payload) {
+    const db = getDB();
+    const isVet = payload.area === 'veterinary';
+    const personId = uid(isVet ? 'pet' : 'pat');
+    const cleanPhone = cleanDigits(payload.whatsapp);
+
+    db.patients.push({
+      id: personId,
+      tenantId: payload.tenantId,
+      type: isVet ? 'pet' : 'human',
+      name: payload.name,
+      whatsapp: cleanPhone,
+      cpf: payload.cpf || '',
+      birthDate: payload.birthDate || '',
+      bloodType: payload.bloodType || '',
+      weightKg: payload.weightKg || '',
+      allergies: payload.allergies || '',
+      insurance: payload.insurance || 'Particular',
+      guardian: payload.guardian || '',
+      species: payload.species || '',
+      breed: payload.breed || '',
+      temperament: payload.temperament || '',
+      source: 'portal'
+    });
+
+    if (payload.complaint || payload.visitType || payload.dateTime) {
+      db.appointments.push({
+        id: uid('ag'),
+        tenantId: payload.tenantId,
+        area: isVet ? 'veterinary' : 'medical',
+        patientId: personId,
+        practitionerId: null,
+        type: payload.visitType || (isVet ? 'Consulta Veterinária' : 'Consulta Médica'),
+        dateTime: payload.dateTime || new Date().toISOString().slice(0, 16),
+        complaint: payload.complaint || 'Solicitação via portal',
+        amount: 0,
+        status: 'Aguardando Confirmação',
+        triage: ''
+      });
+    }
+
+    saveDB(db);
+    return {
+      ok: true,
+      message: isVet
+        ? 'Cadastro do tutor e do pet enviado com sucesso! Você já pode consultar os detalhes abaixo pelo número do tutor.'
+        : 'Cadastro do paciente enviado com sucesso! Você já pode consultar os detalhes abaixo pelo seu número.'
+    };
+  }
+
+  function portalLookupDetailed(digits, areaFilter) {
+    const db = getDB();
+    const expectedType = areaFilter === 'veterinary' ? 'pet' : 'human';
+    const profiles = db.patients.filter(p => p.type === expectedType && cleanDigits(p.whatsapp) === digits);
+    const ids = new Set(profiles.map(p => p.id));
+
+    const tenantNames = {};
+    db.tenants.forEach(t => { tenantNames[t.id] = t.unitName; });
+
+    const practitionerNames = {};
+    db.users.forEach(u => { practitionerNames[u.id] = `${u.name}${u.council ? ' (' + u.council + ')' : ''}`; });
+
+    return {
+      profiles,
+      tenantNames,
+      practitionerNames,
+      appointments: db.appointments.filter(a => ids.has(a.patientId) && (a.area || 'medical') === areaFilter),
+      exams: db.exams.filter(ex => ids.has(ex.patientId) && (ex.area || 'medical') === areaFilter),
+      vaccines: db.vaccines.filter(v => ids.has(v.patientId) && (v.area || 'veterinary') === areaFilter),
+      records: db.records.filter(r => ids.has(r.patientId) && (r.area || 'medical') === areaFilter),
+      beds: db.beds.filter(b => ids.has(b.patientId) && (b.area || 'medical') === areaFilter)
+    };
+  }
+
+  return {
+    getDB,
+    saveDB,
+    uid,
+    cleanDigits,
+    getSession,
+    logout,
+    registerTenant,
+    login,
+    getContext,
+    portalSubmit,
+    portalLookupDetailed
+  };
+})();
